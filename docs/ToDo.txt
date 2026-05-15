@@ -1,0 +1,68 @@
+Crear la entidad ususario-dependencia en usuarios y autenticacion
+
+Crear un modulo de bitacora - Solo la puede ver (directamente) el administrador-todos consultan
+
+Cuando alguien clickee en revisar en reportes mostrar en la bitacora/historial agregar su id_ususario y registrar camio de estado a en revision
+
+reparar "mis reportes" de empleado verificador - que muestre solo los del usuario actual
+Reparar reportes de empleado verficiador       - que muestre los que revisa solo el usuario actual
+
+Cambiar estados de reporte a:
+Reportado -Alguien antendera su solicitud
+Revisando - nuestos esncargados estan validanddo su resporte
+Validado - su reporte fue validado y comunicado a la dependencia correspondiente
+Atendiendo - Se asigno personal a su reporte
+Finalizado - Se ha finalizado la obra publica
+Cerrado - el reporte no fue atendido debido a . . . 
+
+Hacer comentarios
+Agregar soporte de imagenes en el back end para reportes y comentarios
+Hacer notificaciones
+Implepementar los comentarios y notificaciones en Usuario y en empleado responsable
+Implementar cancelar reporte a usuarios
+Agrega la columna de Disponibilidad (disponible, ocupado, comision vacaciones) y estado(baja logica) para los empleados
+Generar PDF de empleado verificador y empleado responsable
+
+
+localStorage.setItem("usuario", JSON.stringify({
+  id: 1,
+  nombre: "Empleado Verificador",
+  email: "verificador@test.com",
+  rol: "empleado-verificador",
+  departamentoId: 1
+}));
+
+location.reload();
+
+localStorage.setItem("usuario", JSON.stringify({
+  id: 2,
+  nombre: "Empleado Responsable",
+  email: "responsable@test.com",
+  rol: "empleado-responsable",
+  departamentoId: 1
+}));
+
+location.reload();
+
+localStorage.setItem("usuario", JSON.stringify({
+  id: 3,
+  nombre: "Administrador",
+  email: "admin@test.com",
+  rol: "administrador"
+}));
+
+location.reload();
+
+localStorage.setItem("usuario", JSON.stringify({
+  id: 4,
+  nombre: "Ciudadano",
+  email: "ciudadano@test.com",
+  rol: "ciudadano"
+}));
+
+location.reload();
+
+
+
+Fuente del logo:
+https://es.vexels.com/png-svg/vista-previa/136381/icono-de-circulo-de-megafono

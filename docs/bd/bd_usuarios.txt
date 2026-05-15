@@ -1,0 +1,63 @@
+INSERT INTO usuarios
+(contrasena, email, estado, fecha_registro, nombre, telefono, id_rol)
+VALUES
+
+('123456', 'jorge.mendoza1@gmail.com', b'1', NOW(), 'Jorge Mendoza', '7471000101', 2),
+('123456', 'laura.santos2@gmail.com', b'1', NOW(), 'Laura Santos', '7471000102', 2),
+('123456', 'pedro.lopez3@gmail.com', b'1', NOW(), 'Pedro Lopez', '7471000103', 2),
+('123456', 'karla.ramirez4@gmail.com', b'1', NOW(), 'Karla Ramirez', '7471000104', 2),
+('123456', 'miguel.torres5@gmail.com', b'1', NOW(), 'Miguel Torres', '7471000105', 2),
+
+('123456', 'fernando.cruz6@gmail.com', b'1', NOW(), 'Fernando Cruz', '7471000106', 2),
+('123456', 'lucia.garcia7@gmail.com', b'1', NOW(), 'Lucia Garcia', '7471000107', 2),
+('123456', 'daniel.reyes8@gmail.com', b'1', NOW(), 'Daniel Reyes', '7471000108', 2),
+('123456', 'monica.flores9@gmail.com', b'1', NOW(), 'Monica Flores', '7471000109', 2),
+('123456', 'rafael.vargas10@gmail.com', b'1', NOW(), 'Rafael Vargas', '7471000110', 2),
+
+('123456', 'andrea.mora11@gmail.com', b'1', NOW(), 'Andrea Mora', '7471000111', 2),
+('123456', 'oscar.hernandez12@gmail.com', b'1', NOW(), 'Oscar Hernandez', '7471000112', 2),
+('123456', 'paola.silva13@gmail.com', b'1', NOW(), 'Paola Silva', '7471000113', 2),
+('123456', 'hector.castro14@gmail.com', b'1', NOW(), 'Hector Castro', '7471000114', 2),
+('123456', 'brenda.luna15@gmail.com', b'1', NOW(), 'Brenda Luna', '7471000115', 2),
+
+('123456', 'julio.martinez16@gmail.com', b'1', NOW(), 'Julio Martinez', '7471000116', 2),
+('123456', 'camila.rivera17@gmail.com', b'1', NOW(), 'Camila Rivera', '7471000117', 2),
+('123456', 'sergio.nava18@gmail.com', b'1', NOW(), 'Sergio Nava', '7471000118', 2),
+('123456', 'diana.perez19@gmail.com', b'1', NOW(), 'Diana Perez', '7471000119', 2),
+('123456', 'manuel.romero20@gmail.com', b'1', NOW(), 'Manuel Romero', '7471000120', 2),
+
+('123456', 'alejandro.vega21@gmail.com', b'1', NOW(), 'Alejandro Vega', '7471000121', 3),
+('123456', 'patricia.ortega22@gmail.com', b'1', NOW(), 'Patricia Ortega', '7471000122', 3),
+('123456', 'ivan.blanco23@gmail.com', b'1', NOW(), 'Ivan Blanco', '7471000123', 3),
+('123456', 'adriana.cervantes24@gmail.com', b'1', NOW(), 'Adriana Cervantes', '7471000124', 3),
+('123456', 'eduardo.aguilar25@gmail.com', b'1', NOW(), 'Eduardo Aguilar', '7471000125', 3),
+
+('123456', 'valeria.soto26@gmail.com', b'1', NOW(), 'Valeria Soto', '7471000126', 3),
+('123456', 'gabriel.chavez27@gmail.com', b'1', NOW(), 'Gabriel Chavez', '7471000127', 3),
+('123456', 'renata.salinas28@gmail.com', b'1', NOW(), 'Renata Salinas', '7471000128', 3),
+('123456', 'ismael.tellez29@gmail.com', b'1', NOW(), 'Ismael Tellez', '7471000129', 3),
+('123456', 'ximena.ruiz30@gmail.com', b'1', NOW(), 'Ximena Ruiz', '7471000130', 3),
+
+('123456', 'antonio.carrillo31@gmail.com', b'1', NOW(), 'Antonio Carrillo', '7471000131', 4),
+('123456', 'mariana.mejia32@gmail.com', b'1', NOW(), 'Mariana Mejia', '7471000132', 4),
+('123456', 'victor.ramos33@gmail.com', b'1', NOW(), 'Victor Ramos', '7471000133', 4),
+('123456', 'daniela.peña34@gmail.com', b'1', NOW(), 'Daniela Peña', '7471000134', 4),
+('123456', 'cristian.leon35@gmail.com', b'1', NOW(), 'Cristian Leon', '7471000135', 4),
+
+('123456', 'sofia.molina36@gmail.com', b'1', NOW(), 'Sofia Molina', '7471000136', 4),
+('123456', 'jorge.fuentes37@gmail.com', b'1', NOW(), 'Jorge Fuentes', '7471000137', 4),
+('123456', 'elena.lara38@gmail.com', b'1', NOW(), 'Elena Lara', '7471000138', 4),
+('123456', 'ricardo.villanueva39@gmail.com', b'1', NOW(), 'Ricardo Villanueva', '7471000139', 4),
+('123456', 'natalia.campos40@gmail.com', b'1', NOW(), 'Natalia Campos', '7471000140', 4),
+
+('123456', 'omar.medina41@gmail.com', b'0', NOW(), 'Omar Medina', '7471000141', 2),
+('123456', 'karen.delgado42@gmail.com', b'0', NOW(), 'Karen Delgado', '7471000142', 2),
+('123456', 'cesar.pineda43@gmail.com', b'1', NOW(), 'Cesar Pineda', '7471000143', 3),
+('123456', 'pamela.guerrero44@gmail.com', b'1', NOW(), 'Pamela Guerrero', '7471000144', 3),
+('123456', 'alan.zapata45@gmail.com', b'1', NOW(), 'Alan Zapata', '7471000145', 4),
+
+('123456', 'fernanda.cortez46@gmail.com', b'1', NOW(), 'Fernanda Cortez', '7471000146', 4),
+('123456', 'raul.ibarra47@gmail.com', b'1', NOW(), 'Raul Ibarra', '7471000147', 2),
+('123456', 'carolina.morales48@gmail.com', b'1', NOW(), 'Carolina Morales', '7471000148', 2),
+('123456', 'diego.valdez49@gmail.com', b'1', NOW(), 'Diego Valdez', '7471000149', 3),
+('123456', 'veronica.nieto50@gmail.com', b'1', NOW(), 'Veronica Nieto', '7471000150', 4);

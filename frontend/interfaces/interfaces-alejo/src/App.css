@@ -1,0 +1,57 @@
+body.dark-mode {
+  background-color: #121212;
+  color: #eaeaea;
+}
+
+body.dark-mode .card,
+body.dark-mode .modal-content,
+body.dark-mode .table {
+  background-color: #1e1e1e;
+  color: #eaeaea;
+}
+
+body.dark-mode .table-bordered,
+body.dark-mode .table-bordered th,
+body.dark-mode .table-bordered td {
+  border-color: #444;
+}
+
+body.dark-mode .table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: #2a2a2a;
+  color: #eaeaea;
+}
+
+body.dark-mode .form-control,
+body.dark-mode .form-select,
+body.dark-mode select,
+body.dark-mode textarea,
+body.dark-mode input {
+  background-color: #242424;
+  color: #ffffff;
+  border-color: #555;
+}
+
+body.dark-mode .form-control::placeholder {
+  color: #aaaaaa;
+}
+
+body.dark-mode .bg-light {
+  background-color: #242424 !important;
+  color: #eaeaea;
+}
+
+body.dark-mode .text-muted {
+  color: #bbbbbb !important;
+}
+
+body.dark-mode .alert-warning {
+  background-color: #3a2f12;
+  color: #ffe8a1;
+  border-color: #6b551b;
+}
+
+body.dark-mode .alert-info {
+  background-color: #102b3a;
+  color: #b6e6ff;
+  border-color: #1f526b;
+}

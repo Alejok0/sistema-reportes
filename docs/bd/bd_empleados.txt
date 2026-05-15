@@ -1,0 +1,63 @@
+
+
+INSERT INTO personal (id_departamento, nombre, puesto) VALUES
+
+-- Departamento 1
+(1, 'Carlos Ramirez', 'Supervisor de cuadrilla'),
+(1, 'Miguel Torres', 'Electricista'),
+(1, 'Luis Mendoza', 'Técnico de mantenimiento'),
+(1, 'Jorge Salgado', 'Operador de unidad'),
+(1, 'Raul Hernandez', 'Ayudante general'),
+(1, 'Eduardo Castro', 'Inspector urbano'),
+(1, 'Fernando Rios', 'Chofer operativo'),
+(1, 'Alberto Nava', 'Encargado de zona'),
+(1, 'Ricardo Flores', 'Técnico de alumbrado'),
+(1, 'Oscar Mejia', 'Auxiliar operativo'),
+
+-- Departamento 2
+(2, 'Daniel Vargas', 'Supervisor hidráulico'),
+(2, 'Ivan Morales', 'Fontanero'),
+(2, 'Jose Martinez', 'Operador de bomba'),
+(2, 'Victor Campos', 'Inspector de fugas'),
+(2, 'Manuel Diaz', 'Ayudante hidráulico'),
+(2, 'Ruben Castillo', 'Técnico CAPACH'),
+(2, 'Angel Romero', 'Chofer de pipa'),
+(2, 'Mario Lozano', 'Operador de válvulas'),
+(2, 'Pedro Silva', 'Mantenimiento de red'),
+(2, 'Francisco Leon', 'Auxiliar de campo'),
+
+-- Departamento 3
+(3, 'Sergio Ortega', 'Supervisor de limpieza'),
+(3, 'Rafael Juarez', 'Recolector'),
+(3, 'Andres Blanco', 'Operador de compactadora'),
+(3, 'Julio Reyes', 'Barrendero'),
+(3, 'Hector Molina', 'Inspector sanitario'),
+(3, 'Martin Fuentes', 'Chofer recolector'),
+(3, 'Diego Lara', 'Auxiliar de residuos'),
+(3, 'Gerardo Vega', 'Coordinador operativo'),
+(3, 'Pablo Chavez', 'Encargado de ruta'),
+(3, 'Emilio Soto', 'Ayudante de limpieza'),
+
+-- Departamento 4
+(4, 'Alejandro Ruiz', 'Supervisor vial'),
+(4, 'Kevin Pineda', 'Técnico de semáforos'),
+(4, 'Samuel Ortega', 'Operador de maquinaria'),
+(4, 'Cesar Aguilar', 'Inspector de pavimento'),
+(4, 'Jonathan Mora', 'Ayudante de obra'),
+(4, 'Cristian Flores', 'Chofer de maquinaria'),
+(4, 'Marco Tellez', 'Encargado de bacheo'),
+(4, 'Leonardo Cruz', 'Técnico de vialidad'),
+(4, 'Adrian Luna', 'Operador de mezcla'),
+(4, 'Roberto Salinas', 'Auxiliar de obra'),
+
+-- Departamento 5
+(5, 'Guillermo Peña', 'Supervisor de parques'),
+(5, 'Tomas Beltran', 'Jardinero'),
+(5, 'Enrique Vidal', 'Podador'),
+(5, 'Salvador Mejia', 'Operador de riego'),
+(5, 'Ismael Rivera', 'Inspector ambiental'),
+(5, 'Hugo Carrillo', 'Auxiliar de áreas verdes'),
+(5, 'Felipe Soto', 'Chofer de mantenimiento'),
+(5, 'Nicolas Ramos', 'Coordinador de parques'),
+(5, 'Bruno Herrera', 'Técnico forestal'),
+(5, 'Rene Cabrera', 'Ayudante de jardinería');
