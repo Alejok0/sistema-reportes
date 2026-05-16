@@ -68,4 +68,20 @@ public class ReportesController {
                                  @RequestBody CerrarReporteRequest request) {
         return service.cerrar(id, request);
     }
+    
+    @GetMapping("/{id}/incidencias-cercanas")
+    public List<IncidenciaCercanaResponse> buscarIncidenciasCercanas(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "100") Double radioMetros
+    ) {
+        return service.buscarIncidenciasCercanas(id, radioMetros);
+    }
+    
+    @PutMapping("/{reporteId}/anexar-incidencia/{incidenciaId}")
+    public ReporteResponse anexarReporteAIncidencia(
+            @PathVariable Long reporteId,
+            @PathVariable Long incidenciaId
+    ) {
+        return service.anexarReporteAIncidencia(reporteId, incidenciaId);
+    }
 }

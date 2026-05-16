@@ -7,7 +7,9 @@ import java.util.List;
 
 public interface ReporteIncidenciaRepository extends JpaRepository<ReporteIncidencia, Long> {
 
-    List<ReporteIncidencia> findByReporteId(Long reporteId);
+	List<ReporteIncidencia> findByIncidenciaId(Long incidenciaId);
 
-    List<ReporteIncidencia> findByIncidenciaId(Long incidenciaId);
+	List<ReporteIncidencia> findByReporteId(Long reporteId);
+
+	boolean existsByReporteId(Long reporteId);
 }

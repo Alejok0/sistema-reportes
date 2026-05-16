@@ -10,5 +10,9 @@ public interface NotificacionRepository extends JpaRepository<Notificacion, Long
 
     List<Notificacion> findByUsuarioIdOrderByFechaDesc(Long usuarioId);
 
-    List<Notificacion> findByUsuarioIdAndEstadoOrderByFechaDesc(Long usuarioId, String estado);
+    List<Notificacion> findByUsuarioIdAndLeidaFalseOrderByFechaDesc(Long usuarioId);
+
+    List<Notificacion> findByReporteId(Long reporteId);
+
+    List<Notificacion> findByIncidenciaId(Long incidenciaId);
 }

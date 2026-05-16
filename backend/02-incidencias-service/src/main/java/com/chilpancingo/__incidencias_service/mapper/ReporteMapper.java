@@ -7,6 +7,7 @@ import com.chilpancingo.__incidencias_service.dto.ReporteRequest;
 import com.chilpancingo.__incidencias_service.dto.ReporteResponse;
 import com.chilpancingo.__incidencias_service.entity.EvidenciaReporte;
 import com.chilpancingo.__incidencias_service.entity.Reporte;
+import com.chilpancingo.__incidencias_service.util.EstadosReporte;
 
 public class ReporteMapper {
 
@@ -21,7 +22,7 @@ public class ReporteMapper {
         if (request.getEstado() != null) {
             r.setEstado(request.getEstado());
         } else {
-            r.setEstado("REPORTADO");
+            r.setEstado(EstadosReporte.REPORTADO);
         }
 
         r.setFecha(LocalDateTime.now());
@@ -37,6 +38,10 @@ public class ReporteMapper {
         ReporteResponse r = new ReporteResponse();
 
         r.setId(reporte.getId());
+
+        r.setUsuarioId(reporte.getUsuarioId());
+        r.setUbicacionId(reporte.getUbicacionId());
+
         r.setDescripcion(reporte.getDescripcion());
         r.setEstado(reporte.getEstado());
         r.setFecha(reporte.getFecha());

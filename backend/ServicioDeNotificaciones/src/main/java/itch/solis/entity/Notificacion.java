@@ -17,15 +17,16 @@ public class Notificacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "usuario_id", nullable = false)
     private Long usuarioId;
 
-    @Column(name = "mensaje", nullable = false)
+    @Column(nullable = false)
     private String mensaje;
 
-    @Column(name = "fecha", nullable = false)
-    private LocalDateTime fecha;
+    private Boolean leida = false;
 
-    @Column(name = "estado", nullable = false)
-    private String estado;
+    private Long reporteId;
+
+    private Long incidenciaId;
+
+    private LocalDateTime fecha;
 }

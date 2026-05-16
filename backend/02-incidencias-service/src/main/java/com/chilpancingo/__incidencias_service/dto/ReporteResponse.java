@@ -11,13 +11,14 @@ import lombok.Setter;
 public class ReporteResponse {
 
     private Long id;
+
     private Long usuarioId;
     private Long ubicacionId;
+
     private String descripcion;
     private String estado;
+
     private LocalDateTime fecha;
-    private Long idMotivoCierre;
-    private LocalDateTime fechaCierre;
 
     private List<String> evidenciaRutas;
 }

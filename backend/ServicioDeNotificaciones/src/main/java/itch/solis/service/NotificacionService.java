@@ -2,21 +2,24 @@ package itch.solis.service;
 
 import java.util.List;
 
-import itch.solis.dto.NotificacionDto;
+import itch.solis.dto.NotificacionRequest;
+import itch.solis.dto.NotificacionResponse;
 
 public interface NotificacionService {
 
-    List<NotificacionDto> obtenerTodas();
+    NotificacionResponse crear(NotificacionRequest request);
 
-    NotificacionDto obtenerPorId(Long id);
+    List<NotificacionResponse> listar();
 
-    List<NotificacionDto> obtenerPorUsuarioId(Long usuarioId);
+    List<NotificacionResponse> listarPorUsuario(Long usuarioId);
 
-    List<NotificacionDto> obtenerPorUsuarioIdYEstado(Long usuarioId, String estado);
+    List<NotificacionResponse> listarNoLeidasPorUsuario(Long usuarioId);
 
-    NotificacionDto guardar(NotificacionDto dto);
+    List<NotificacionResponse> listarPorReporte(Long reporteId);
 
-    NotificacionDto actualizarEstado(Long id, String estado);
+    List<NotificacionResponse> listarPorIncidencia(Long incidenciaId);
+
+    NotificacionResponse marcarComoLeida(Long id);
 
     void eliminar(Long id);
 }

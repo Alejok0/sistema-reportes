@@ -16,4 +16,6 @@ public interface ReporteService {
     ReporteResponse validarComoIncidencia(Long reporteId, ValidarReporteRequest request);
     List<MotivoCierre> listarMotivosCierre();
 	ReporteResponse actualizar(Long id, ReporteRequest request);
+	List<IncidenciaCercanaResponse> buscarIncidenciasCercanas(Long reporteId, Double radioMetros);
+	ReporteResponse anexarReporteAIncidencia(Long reporteId, Long incidenciaId);
 }
