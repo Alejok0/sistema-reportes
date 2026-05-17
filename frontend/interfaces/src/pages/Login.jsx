@@ -7,8 +7,11 @@ function Login() {
 
   const [form, setForm] = useState({
     email: "",
-    contrasena: ""
+    password: ""
   });
+
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState("");
 
   const cambiar = (e) => {
     setForm({
@@ -17,34 +20,66 @@ function Login() {
     });
   };
 
+  const rutaPorRol = (rol) => {
+    const r = String(rol || "").toUpperCase();
+
+    if (r === "ROLE_ADMINISTRADOR") return "/";
+    if (r === "ROLE_VERIFICADOR") return "/moderacion-reportes";
+    if (r === "ROLE_RESPONSABLE") return "/inicio-responsable";
+    if (r === "ROLE_CIUDADANO") return "/crear-reporte";
+
+    return "/";
+  };
+
   const ingresar = async (e) => {
     e.preventDefault();
+    setError("");
 
     try {
-      const res = await axios.get("http://192.168.1.124:8081/usuarios");
+      setCargando(true);
 
-      const usuario = res.data.find((u) => u.email === form.email);
+      const res = await axios.post("http://localhost:8080/auth/login", {
+        email: form.email,
+        password: form.password
+      });
 
-      if (!usuario) {
-        alert("Usuario no encontrado");
-        return;
-      }
+      const usuario = {
+        id: res.data.usuarioId,
+        usuarioId: res.data.usuarioId,
+        nombre: res.data.nombre,
+        email: res.data.email,
+        rol: res.data.rol,
+        token: res.data.token
+      };
 
       localStorage.setItem("usuario", JSON.stringify(usuario));
+      localStorage.setItem("token", res.data.token);
 
-      navigate("/crear-reporte");
-
+      navigate(rutaPorRol(res.data.rol));
     } catch (error) {
       console.error(error);
-      alert("Error al iniciar sesión");
+
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        setError("Correo o contraseña incorrectos.");
+      } else {
+        setError("No se pudo iniciar sesión. Revisa que el backend esté encendido.");
+      }
+    } finally {
+      setCargando(false);
     }
   };
 
   return (
     <div className="row justify-content-center">
       <div className="col-md-5">
-        <div className="card card-body mt-5">
+        <div className="card card-body mt-5 shadow-sm">
           <h2 className="mb-4 text-center">Iniciar sesión</h2>
+
+          {error && (
+            <div className="alert alert-danger">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={ingresar}>
             <input
@@ -60,25 +95,25 @@ function Login() {
             <input
               className="form-control mb-3"
               type="password"
-              name="contrasena"
+              name="password"
               placeholder="Contraseña"
-              value={form.contrasena}
+              value={form.password}
               onChange={cambiar}
               required
             />
 
-            <button className="btn btn-primary w-100">
-              Entrar
+            <button className="btn btn-primary w-100" disabled={cargando}>
+              {cargando ? "Entrando..." : "Entrar"}
             </button>
           </form>
 
           <div className="text-center mt-3">
             <span>¿No tienes cuenta? </span>
             <Link to="/registro">Crear cuenta</Link>
-</div>
-</div>
-</div>
-</div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

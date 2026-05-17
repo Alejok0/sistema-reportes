@@ -44,7 +44,7 @@ function MisReportes() {
 
         if (!estadoPermitido) return false;
 
-        if (rol.includes("CIUDADANO")) {
+        if (rol === "ROLE_CIUDADANO") {
           return Number(r.usuarioId) === Number(usuario.id);
         }
 

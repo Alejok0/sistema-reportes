@@ -8,6 +8,7 @@ function Navbar() {
 
   const salir = () => {
     localStorage.removeItem("usuario");
+    localStorage.removeItem("token");
     navigate("/login");
   };
 
@@ -18,10 +19,10 @@ function Navbar() {
     }
   };
 
-  const esCiudadano = rol.includes("CIUDADANO");
-  const esVerificador = rol.includes("VERIFICADOR");
-  const esResponsable = rol.includes("RESPONSABLE");
-  const esAdmin = rol.includes("ADMINISTRADOR");
+  const esCiudadano = rol === "ROLE_CIUDADANO";
+  const esVerificador = rol === "ROLE_VERIFICADOR";
+  const esResponsable = rol === "ROLE_RESPONSABLE";
+  const esAdmin = rol === "ROLE_ADMINISTRADOR";
 
   const LinkMenu = ({ to, children }) => (
     <Link className="nav-link" to={to} onClick={cerrarMenu}>

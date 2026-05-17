@@ -5,8 +5,8 @@ function Incidencias() {
   const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
   const rol = String(usuario.rol || "").toUpperCase();
 
-  const esResponsable = rol.includes("RESPONSABLE");
-  const esAdmin = rol.includes("ADMINISTRADOR");
+  const esResponsable = rol === "ROLE_RESPONSABLE";
+  const esAdmin = rol === "ROLE_ADMINISTRADOR";
   const departamentoId = usuario.departamentoId || 1;
 
   const [incidencias, setIncidencias] = useState([]);

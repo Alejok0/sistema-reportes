@@ -17,9 +17,8 @@ public class SecurityConfig {
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/usuarios/**").permitAll()
                 .requestMatchers("/auth/**").permitAll()
-                .requestMatchers("/login").permitAll()
+                .requestMatchers("/usuarios/**").permitAll()
                 .anyRequest().permitAll()
             );
 
