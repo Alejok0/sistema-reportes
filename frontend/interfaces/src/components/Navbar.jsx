@@ -1,3 +1,4 @@
+import CampanaNotificaciones from "./CampanaNotificaciones";
 import { Link, useNavigate } from "react-router-dom";
 import logoPagina from "../assets/logo_pagina.svg";
 
@@ -104,15 +105,19 @@ function Navbar() {
                 )}
               </div>
 
-              <button
-                className="btn btn-outline-light btn-sm ms-lg-3 mt-2 mt-lg-0"
-                onClick={() => {
-                  cerrarMenu();
-                  salir();
-                }}
-              >
-                Cerrar sesión
-              </button>
+              <div className="ms-lg-3 mt-2 mt-lg-0 d-flex align-items-center gap-2">
+                <CampanaNotificaciones />
+
+                <button
+                  className="btn btn-outline-light btn-sm"
+                  onClick={() => {
+                    cerrarMenu();
+                    salir();
+                  }}
+                >
+                  Cerrar sesión
+                </button>
+              </div>
             </div>
           </>
         )}

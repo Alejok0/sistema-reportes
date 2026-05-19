@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 function Bitacora() {
   const API = "http://localhost:8080";
@@ -26,8 +26,8 @@ function Bitacora() {
       setCargando(true);
 
       const [resBitacora, resAcciones] = await Promise.all([
-        axios.get(`${API}/bitacora`),
-        axios.get(`${API}/bitacora/acciones`)
+        api.get(`${API}/bitacora`),
+        api.get(`${API}/bitacora/acciones`)
       ]);
 
       const ordenada = [...resBitacora.data].sort(
@@ -57,7 +57,7 @@ function Bitacora() {
         url = `${API}/bitacora/modulo/${filtros.modulo}`;
       }
 
-      const res = await axios.get(url);
+      const res = await api.get(url);
 
       const ordenada = [...res.data].sort(
         (a, b) => new Date(b.fecha) - new Date(a.fecha)

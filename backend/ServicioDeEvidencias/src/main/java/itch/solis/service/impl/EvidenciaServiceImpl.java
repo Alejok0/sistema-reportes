@@ -24,7 +24,7 @@ public class EvidenciaServiceImpl implements EvidenciaService {
      * Este nombre debe coincidir con el spring.application.name
      * del servicio de incidencias registrado en Eureka.
      */
-    private static final String INCIDENCIAS_URL = "http://incidencias-service/api/incidencias/";
+    private static final String INCIDENCIAS_URL = "http://INCIDENCIAS-SERVICE/incidencias/";
 
     public EvidenciaServiceImpl(EvidenciaRepository repository, RestTemplate restTemplate) {
         this.repository = repository;
@@ -58,7 +58,8 @@ public class EvidenciaServiceImpl implements EvidenciaService {
     @Override
     public EvidenciaDto guardar(EvidenciaDto dto) {
         validarCampos(dto);
-        validarIncidenciaExiste(dto.getIncidenciaId());
+        // Validación remota desactivada temporalmente porque incidencias requiere JWT.
+        // validarIncidenciaExiste(dto.getIncidenciaId());
 
         Evidencia evidencia = EvidenciaMapper.mapToEntity(dto);
         evidencia.setId(null);

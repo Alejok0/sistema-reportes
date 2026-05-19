@@ -62,8 +62,8 @@ public class ComentarioServiceImpl implements ComentarioService {
     public ComentarioDto guardar(ComentarioDto dto) {
         validarCampos(dto);
 
-        validarUsuarioExiste(dto.getUsuarioId());
-        validarIncidenciaExiste(dto.getIncidenciaId());
+        // validarUsuarioExiste(dto.getUsuarioId());
+        // validarIncidenciaExiste(dto.getIncidenciaId());
 
         Comentario comentario = ComentarioMapper.mapToEntity(dto);
         comentario.setId(null);

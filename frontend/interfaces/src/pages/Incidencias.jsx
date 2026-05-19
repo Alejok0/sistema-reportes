@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
+import SeguimientoIncidencia from "../components/SeguimientoIncidencia";
 
 function Incidencias() {
   const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
+  const usuarioId = usuario.usuarioId || usuario.id;
   const rol = String(usuario.rol || "").toUpperCase();
 
   const esResponsable = rol === "ROLE_RESPONSABLE";
@@ -12,11 +14,16 @@ function Incidencias() {
   const [incidencias, setIncidencias] = useState([]);
   const [reportes, setReportes] = useState([]);
   const [relaciones, setRelaciones] = useState([]);
-  const [empleadosArea, setEmpleadosArea] = useState([]);
+  const [empleados, setEmpleados] = useState([]);
   const [cargando, setCargando] = useState(false);
-
   const [detalle, setDetalle] = useState(null);
-  const [seguimientoIncidencia, setSeguimientoIncidencia] = useState(null);
+  const [seguimiento, setSeguimiento] = useState(null);
+
+  const [formSeguimiento, setFormSeguimiento] = useState({
+    estado: "EN_PROCESO",
+    empleadoId: "",
+    comentario: ""
+  });
 
   const [filtros, setFiltros] = useState({
     texto: "",
@@ -24,35 +31,46 @@ function Incidencias() {
     fecha: ""
   });
 
-  const [seguimiento, setSeguimiento] = useState({
-    estado: "EN_PROCESO",
-    empleadoId: "",
-    comentario: "",
-    imagenes: [],
-    previews: []
-  });
-
   const cargar = async () => {
     try {
       setCargando(true);
 
-      const resInc = await axios.get("http://localhost:8080/incidencias");
-      const resRep = await axios.get("http://localhost:8080/reportes");
-      const resRel = await axios.get("http://localhost:8080/reporte-incidencia");
-      const resEmpleados = await axios.get(`http://localhost:8080/gestion/personal/departamento/${departamentoId}`);
+      const [resInc, resRep, resRel] = await Promise.all([
+        api.get("/incidencias"),
+        api.get("/reportes"),
+        api.get("/reporte-incidencia")
+      ]);
 
-      let datos = resInc.data;
+      let datos = Array.isArray(resInc.data) ? resInc.data : [];
 
-      if (esResponsable) {
-        datos = datos.filter((i) => Number(i.departamentoId) === Number(departamentoId));
-      }
+if (esResponsable) {
+  datos = datos.filter((i) => {
+    const estado = String(i.estado || "").toUpperCase();
+
+    return (
+      Number(i.departamentoId) === Number(departamentoId) &&
+      !["RESUELTO", "FINALIZADO", "CERRADO"].includes(estado)
+    );
+  });
+}
 
       setIncidencias(datos);
-      setReportes(resRep.data);
-      setRelaciones(resRel.data);
-      setEmpleadosArea(resEmpleados.data.filter((e) => e.disponible !== false));
+      setReportes(Array.isArray(resRep.data) ? resRep.data : []);
+      setRelaciones(Array.isArray(resRel.data) ? resRel.data : []);
+    } catch (error) {
+      console.error("Error cargando incidencias:", error.response?.data || error);
+      setIncidencias([]);
     } finally {
       setCargando(false);
+    }
+  };
+
+  const cargarEmpleados = async (depId) => {
+    try {
+      const res = await api.get(`/gestion/personal/departamento/${depId}`);
+      setEmpleados(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      setEmpleados([]);
     }
   };
 
@@ -60,11 +78,66 @@ function Incidencias() {
     cargar();
   }, []);
 
+  const abrirSeguimiento = async (incidencia) => {
+    setSeguimiento(incidencia);
+    setFormSeguimiento({
+      estado: incidencia.estado || "EN_PROCESO",
+      empleadoId: "",
+      comentario: ""
+    });
+
+    await cargarEmpleados(incidencia.departamentoId);
+  };
+
+  const guardarEstadoYComentario = async () => {
+    if (!seguimiento) return;
+
+    const empleado = empleados.find(
+      (e) => Number(e.id) === Number(formSeguimiento.empleadoId)
+    );
+
+    const comentarioFinal = [
+      formSeguimiento.comentario?.trim(),
+      empleado ? `Empleado asignado: ${empleado.nombre}` : ""
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    try {
+      await api.put(`/incidencias/${seguimiento.id}`, {
+        ...seguimiento,
+        estado: formSeguimiento.estado
+      });
+
+      if (comentarioFinal) {
+        await api.post("/api/comentarios", {
+          incidenciaId: seguimiento.id,
+          usuarioId,
+          mensaje: comentarioFinal
+        });
+      }
+
+      await cargar();
+
+      setSeguimiento({
+        ...seguimiento,
+        estado: formSeguimiento.estado
+      });
+
+      setFormSeguimiento({
+        estado: formSeguimiento.estado,
+        empleadoId: "",
+        comentario: ""
+      });
+    } catch (error) {
+      console.error("Error guardando seguimiento:", error.response?.data || error);
+      alert("No se pudo guardar el seguimiento");
+    }
+  };
+
   const formatearFecha = (fecha) => {
     if (!fecha) return "";
-    const d = new Date(fecha);
-
-    return d.toLocaleString("es-MX", {
+    return new Date(fecha).toLocaleString("es-MX", {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -91,6 +164,20 @@ function Incidencias() {
     return reps[0]?.descripcion || "Sin descripción";
   };
 
+  const claseEstado = (estado) => {
+    const e = String(estado || "").toUpperCase();
+
+    if (e === "REPORTADO") return "bg-primary";
+    if (e === "REVISANDO") return "bg-warning text-dark";
+    if (e === "VALIDADO") return "bg-success";
+    if (e === "ATENDIENDO" || e === "EN_PROCESO") return "bg-info text-dark";
+    if (e === "EN_ATENCION") return "bg-secondary";
+    if (e === "FINALIZADO" || e === "RESUELTO") return "bg-dark";
+    if (e === "CERRADO") return "bg-danger";
+
+    return "bg-secondary";
+  };
+
   const incidenciasFiltradas = incidencias.filter((i) => {
     const descripcion = descripcionPrincipal(i.id).toLowerCase();
     const estado = String(i.estado || "").toLowerCase();
@@ -99,18 +186,21 @@ function Incidencias() {
     const coincideTexto =
       !texto ||
       descripcion.includes(texto) ||
-      estado.includes(texto);
+      estado.includes(texto) ||
+      String(i.id).includes(texto);
 
     const coincideEstado =
-      !filtros.estado ||
-      String(i.estado || "") === filtros.estado;
+      !filtros.estado || String(i.estado || "") === filtros.estado;
 
     const coincideFecha =
-      !filtros.fecha ||
-      fechaInput(i.fechaCreacion) === filtros.fecha;
+      !filtros.fecha || fechaInput(i.fechaCreacion) === filtros.fecha;
 
     return coincideTexto && coincideEstado && coincideFecha;
   });
+
+  const estadosUnicos = [
+    ...new Set(incidencias.map((i) => i.estado).filter(Boolean))
+  ];
 
   const abrirDetalle = (incidencia) => {
     setDetalle({
@@ -119,49 +209,6 @@ function Incidencias() {
     });
   };
 
-  const abrirSeguimiento = (incidencia) => {
-    setSeguimientoIncidencia(incidencia);
-
-    setSeguimiento({
-      estado: incidencia.estado || "EN_PROCESO",
-      empleadoId: "",
-      comentario: "",
-      imagenes: [],
-      previews: []
-    });
-  };
-
-  const seleccionarImagenes = (e) => {
-    const archivos = Array.from(e.target.files);
-
-    setSeguimiento((prev) => ({
-      ...prev,
-      imagenes: archivos,
-      previews: archivos.map((a) => URL.createObjectURL(a))
-    }));
-  };
-
-  const guardarSeguimiento = async () => {
-    if (!seguimientoIncidencia) return;
-
-    await axios.put(`http://localhost:8080/incidencias/${seguimientoIncidencia.id}`, {
-      tipoIncidenciaId: seguimientoIncidencia.tipoIncidenciaId,
-      departamentoId: seguimientoIncidencia.departamentoId,
-      estado: seguimiento.estado
-    });
-
-    alert(
-      `Seguimiento guardado. Empleado asignado: ${
-        seguimiento.empleadoId || "sin asignar"
-      }. Después puedes conectar aquí la notificación a usuarios relacionados.`
-    );
-
-    setSeguimientoIncidencia(null);
-    cargar();
-  };
-
-  const estadosUnicos = [...new Set(incidencias.map((i) => i.estado).filter(Boolean))];
-
   return (
     <div>
       <h2>Incidencias</h2>
@@ -169,7 +216,7 @@ function Incidencias() {
       {esResponsable && (
         <div className="alert alert-secondary">
           Solo estás viendo incidencias asignadas a tu área.
-</div>
+        </div>
       )}
 
       <div className="card card-body mb-3">
@@ -179,11 +226,11 @@ function Incidencias() {
           <div className="col-md-5 mb-2">
             <input
               className="form-control"
-              placeholder="Buscar por descripción o estado"
+              placeholder="Buscar por descripción, estado o ID"
               value={filtros.texto}
               onChange={(e) => setFiltros({ ...filtros, texto: e.target.value })}
             />
-</div>
+          </div>
 
           <div className="col-md-4 mb-2">
             <select
@@ -198,7 +245,7 @@ function Incidencias() {
                 </option>
               ))}
             </select>
-</div>
+          </div>
 
           <div className="col-md-3 mb-2">
             <input
@@ -207,8 +254,8 @@ function Incidencias() {
               value={filtros.fecha}
               onChange={(e) => setFiltros({ ...filtros, fecha: e.target.value })}
             />
-</div>
-</div>
+          </div>
+        </div>
 
         <button
           className="btn btn-outline-secondary btn-sm"
@@ -216,7 +263,7 @@ function Incidencias() {
         >
           Limpiar filtros
         </button>
-</div>
+      </div>
 
       {cargando && (
         <div className="text-center my-4">
@@ -226,206 +273,194 @@ function Incidencias() {
       )}
 
       {!cargando && (
-      <table className="table table-bordered table-striped">
-        <thead>
-          <tr>
-            <th>Descripción</th>
-            <th>Estado</th>
-            <th>Fecha</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
+        <>
+          <table className="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Descripción</th>
+                <th>Estado</th>
+                <th>Departamento</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
 
-        <tbody>
-          {incidenciasFiltradas.map((i) => (
-            <tr key={i.id}>
-              <td>{descripcionPrincipal(i.id)}</td>
-              <td>{i.estado}</td>
-              <td>{formatearFecha(i.fechaCreacion)}</td>
-              <td>
-                <button className="btn btn-primary btn-sm me-2" onClick={() => abrirDetalle(i)}>
-                  Ver detalles
-                </button>
+            <tbody>
+              {incidenciasFiltradas.map((i) => (
+                <tr key={i.id}>
+                  <td>{i.id}</td>
+                  <td>{descripcionPrincipal(i.id)}</td>
+                  <td>
+                    <span className={`badge ${claseEstado(i.estado)}`}>
+                      {i.estado}
+                    </span>
+                  </td>
+                  <td>{i.departamentoId}</td>
+                  <td>{formatearFecha(i.fechaCreacion)}</td>
+                  <td>
+                    <button
+                      className="btn btn-primary btn-sm me-2"
+                      onClick={() => abrirDetalle(i)}
+                    >
+                      Ver detalles
+                    </button>
 
-                {(esResponsable || esAdmin) && (
-                  <button className="btn btn-warning btn-sm" onClick={() => abrirSeguimiento(i)}>
-                    Dar seguimiento
-                  </button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      )}
+                    {(esResponsable || esAdmin) && (
+                      <button
+                        className="btn btn-warning btn-sm"
+                        onClick={() => abrirSeguimiento(i)}
+                      >
+                        Dar seguimiento
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-      {!cargando && incidenciasFiltradas.length === 0 && (
-        <div className="alert alert-info">
-          No hay incidencias que coincidan con los filtros.
-</div>
+          {incidenciasFiltradas.length === 0 && (
+            <div className="alert alert-info">
+              No hay incidencias para mostrar.
+            </div>
+          )}
+        </>
       )}
 
       {detalle && (
-        <div
-          className="modal d-block"
-          tabIndex="-1"
-          style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
-        >
-          <div className="modal-dialog modal-xl modal-dialog-scrollable">
+        <div className="modal d-block" tabIndex="-1" style={{ background: "rgba(0,0,0,.5)" }}>
+          <div className="modal-dialog modal-lg modal-dialog-scrollable">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">Reportes relacionados</h5>
+                <h5 className="modal-title">Detalle de incidencia #{detalle.id}</h5>
                 <button className="btn-close" onClick={() => setDetalle(null)}></button>
-</div>
+              </div>
 
               <div className="modal-body">
-                <p><strong>Estado de incidencia:</strong> {detalle.estado}</p>
+                <p><strong>Estado:</strong> {detalle.estado}</p>
+                <p><strong>Departamento:</strong> {detalle.departamentoId}</p>
                 <p><strong>Fecha:</strong> {formatearFecha(detalle.fechaCreacion)}</p>
 
-                {detalle.reportes.length === 0 ? (
-                  <div className="alert alert-warning">
-                    Esta incidencia no tiene reportes relacionados.
-</div>
-                ) : (
-                  <div className="list-group">
-                    {detalle.reportes.map((r) => (
-                      <div key={r.id} className="list-group-item">
-                        <h6>{r.descripcion}</h6>
-                        <small>
-                          Estado: {r.estado || "SIN_ESTADO"} | Fecha: {formatearFecha(r.fecha)}
-                        </small>
+                <h6>Reportes relacionados</h6>
 
-                        {r.evidenciaRutas && r.evidenciaRutas.length > 0 ? (
-                          <div className="d-flex flex-wrap gap-3 mt-3">
-                            {r.evidenciaRutas.map((ruta, index) => (
-                              <div key={index} className="border rounded p-2" style={{ width: "220px" }}>
-                                <img
-                                  src={ruta.startsWith("http") ? ruta : `http://localhost:8080${ruta}`}
-                                  alt={`Evidencia ${index + 1}`}
-                                  className="img-thumbnail mb-2"
-                                  style={{
-                                    width: "100%",
-                                    height: "140px",
-                                    objectFit: "cover"
-                                  }}
-                                  onError={(e) => {
-                                    e.currentTarget.style.display = "none";
-                                  }}
-                                />
-                                <small className="d-block text-break">{ruta}</small>
-</div>
-                            ))}
-</div>
-                        ) : (
-                          <div className="alert alert-light border mt-2">
-                            Sin evidencias registradas.
-</div>
-                        )}
-</div>
-                    ))}
-</div>
+                {detalle.reportes?.length > 0 ? (
+                  detalle.reportes.map((r) => (
+                    <div key={r.id} className="border rounded p-2 mb-2">
+                      <strong>Reporte #{r.id}</strong>
+                      <p className="mb-0">{r.descripcion}</p>
+                    </div>
+                  ))
+                ) : (
+                  <div className="alert alert-warning">
+                    No hay reportes relacionados.
+                  </div>
                 )}
-</div>
+              </div>
 
               <div className="modal-footer">
                 <button className="btn btn-secondary" onClick={() => setDetalle(null)}>
                   Cerrar
                 </button>
-</div>
-</div>
-</div>
-</div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
-      {seguimientoIncidencia && (
-        <div
-          className="modal d-block"
-          tabIndex="-1"
-          style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
-        >
-          <div className="modal-dialog modal-lg modal-dialog-centered">
+      {seguimiento && (
+        <div className="modal d-block" tabIndex="-1" style={{ background: "rgba(0,0,0,.5)" }}>
+          <div className="modal-dialog modal-xl modal-dialog-scrollable">
             <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">Dar seguimiento</h5>
-                <button className="btn-close" onClick={() => setSeguimientoIncidencia(null)}></button>
-</div>
+              <div className="modal-header bg-warning">
+                <h5 className="modal-title">Seguimiento de incidencia #{seguimiento.id}</h5>
+                <button className="btn-close" onClick={() => setSeguimiento(null)}></button>
+              </div>
 
               <div className="modal-body">
-                <p>
-                  <strong>Incidencia:</strong>{" "}
-                  {descripcionPrincipal(seguimientoIncidencia.id)}
-                </p>
+                <div className="card card-body mb-3">
+                  <h5>Actualizar incidencia</h5>
 
-                <label className="form-label">Estado</label>
-                <select
-                  className="form-control mb-2"
-                  value={seguimiento.estado}
-                  onChange={(e) => setSeguimiento({ ...seguimiento, estado: e.target.value })}
-                >
-                  <option value="EN_PROCESO">En proceso</option>
-                  <option value="EN_ATENCION">En atención</option>
-                  <option value="RESUELTO">Resuelto</option>
-                  <option value="CERRADO">Cerrado</option>
-                </select>
+                  <div className="row">
+                    <div className="col-md-4 mb-2">
+                      <label className="form-label">Estado</label>
+                      <select
+                        className="form-control"
+                        value={formSeguimiento.estado}
+                        onChange={(e) =>
+                          setFormSeguimiento({
+                            ...formSeguimiento,
+                            estado: e.target.value
+                          })
+                        }
+                      >
+                        <option value="EN_PROCESO">EN_PROCESO</option>
+                        <option value="EN_ATENCION">EN_ATENCION</option>
+                        <option value="ATENDIENDO">ATENDIENDO</option>
+                        <option value="RESUELTO">RESUELTO</option>
+                        <option value="FINALIZADO">FINALIZADO</option>
+                      </select>
+                    </div>
 
-                <label className="form-label">Empleado asignado</label>
-                <select
-                  className="form-control mb-2"
-                  value={seguimiento.empleadoId}
-                  onChange={(e) => setSeguimiento({ ...seguimiento, empleadoId: e.target.value })}
-                >
-                  <option value="">Selecciona empleado del área</option>
-                  {empleadosArea.map((empleado) => (
-                    <option key={empleado.id} value={empleado.id}>
-                      {empleado.nombre} - {empleado.puesto}
-                    </option>
-                  ))}
-                </select>
+                    <div className="col-md-4 mb-2">
+                      <label className="form-label">Empleado asignado</label>
+                      <select
+                        className="form-control"
+                        value={formSeguimiento.empleadoId}
+                        onChange={(e) =>
+                          setFormSeguimiento({
+                            ...formSeguimiento,
+                            empleadoId: e.target.value
+                          })
+                        }
+                      >
+                        <option value="">Sin asignar</option>
+                        {empleados.map((e) => (
+                          <option key={e.id} value={e.id}>
+                            {e.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                <textarea
-                  className="form-control mb-2"
-                  placeholder="Comentario de seguimiento"
-                  value={seguimiento.comentario}
-                  onChange={(e) => setSeguimiento({ ...seguimiento, comentario: e.target.value })}
-                />
+                    <div className="col-md-4 mb-2 d-flex align-items-end">
+                      <button
+                        className="btn btn-success w-100"
+                        onClick={guardarEstadoYComentario}
+                      >
+                        Guardar estado/asignación
+                      </button>
+                    </div>
+                  </div>
 
-                <input
-                  className="form-control mb-2"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={seleccionarImagenes}
-                />
+                  <label className="form-label mt-2">Comentario de cambio</label>
+                  <textarea
+                    className="form-control"
+                    rows="2"
+                    placeholder="Ejemplo: Se asignó empleado y se cambió el estado..."
+                    value={formSeguimiento.comentario}
+                    onChange={(e) =>
+                      setFormSeguimiento({
+                        ...formSeguimiento,
+                        comentario: e.target.value
+                      })
+                    }
+                  />
+                </div>
 
-                {seguimiento.previews.length > 0 && (
-                  <div className="d-flex flex-wrap gap-2 mb-3">
-                    {seguimiento.previews.map((src, index) => (
-                      <img
-                        key={index}
-                        src={src}
-                        alt={`Seguimiento ${index + 1}`}
-                        className="img-thumbnail"
-                        style={{ width: "150px", height: "100px", objectFit: "cover" }}
-                      />
-                    ))}
-</div>
-                )}
-</div>
+                <SeguimientoIncidencia incidenciaId={seguimiento.id} />
+              </div>
 
               <div className="modal-footer">
-                <button className="btn btn-secondary" onClick={() => setSeguimientoIncidencia(null)}>
-                  Cancelar
+                <button className="btn btn-secondary" onClick={() => setSeguimiento(null)}>
+                  Cerrar
                 </button>
-
-                <button className="btn btn-success" onClick={guardarSeguimiento}>
-                  Guardar seguimiento y notificar
-                </button>
-</div>
-</div>
-</div>
-</div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
-</div>
+    </div>
   );
 }
 

@@ -3,7 +3,6 @@ package com.chilpancingo.__gestion_service.config;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 
 import com.chilpancingo.__gestion_service.security.JwtAuthFilter;
 
@@ -30,15 +29,20 @@ public class SecurityConfig {
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
             .authorizeHttpRequests(auth -> auth
+
                 .requestMatchers("/departamentos/**")
-                    .hasAuthority("ROLE_ADMINISTRADOR")
+                    .hasAnyAuthority("ROLE_ADMINISTRADOR")
 
                 .requestMatchers("/personal/**")
-                    .hasAnyAuthority("ROLE_RESPONSABLE", "ROLE_ADMINISTRADOR")
+                    .hasAnyAuthority(
+                        "ROLE_RESPONSABLE",
+                        "ROLE_ADMINISTRADOR"
+                    )
 
                 .anyRequest()
                     .authenticated()
             )
+
             .addFilterBefore(
                 jwtAuthFilter,
                 UsernamePasswordAuthenticationFilter.class

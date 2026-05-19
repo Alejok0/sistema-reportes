@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 function GestionEmpleadosArea() {
   const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
@@ -16,7 +16,7 @@ function GestionEmpleadosArea() {
   });
 
   const cargar = async () => {
-    const res = await axios.get(`http://localhost:8080/gestion/personal/departamento/${departamentoId}`);
+    const res = await api.get(`http://localhost:8080/gestion/personal/departamento/${departamentoId}`);
     setPersonal(res.data);
   };
 
@@ -52,9 +52,9 @@ function GestionEmpleadosArea() {
     };
 
     if (editandoId) {
-      await axios.put(`http://localhost:8080/gestion/personal/${editandoId}`, data);
+      await api.put(`http://localhost:8080/gestion/personal/${editandoId}`, data);
     } else {
-      await axios.post("http://localhost:8080/gestion/personal", data);
+      await api.post("http://localhost:8080/gestion/personal", data);
     }
 
     limpiar();
@@ -75,7 +75,7 @@ function GestionEmpleadosArea() {
     const confirmar = confirm(`¿Seguro que deseas dar de baja a ${p.nombre}?`);
     if (!confirmar) return;
 
-    await axios.put(`http://localhost:8080/gestion/personal/${p.id}`, {
+    await api.put(`http://localhost:8080/gestion/personal/${p.id}`, {
       nombre: p.nombre,
       puesto: p.puesto,
       departamentoId: Number(departamentoId),

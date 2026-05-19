@@ -16,6 +16,14 @@ public class JwtService {
 
     private final Key key =
             Keys.hmacShaKeyFor(SECRET.getBytes());
+    
+    public Claims extraerClaims(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+    }
 
     public String generarToken(String email, String rol) {
 

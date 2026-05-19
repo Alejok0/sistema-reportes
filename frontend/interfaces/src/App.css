@@ -55,3 +55,24 @@ body.dark-mode .alert-info {
   color: #b6e6ff;
   border-color: #1f526b;
 }
+
+.campana-css {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 7px 7px 4px 4px;
+  position: relative;
+  top: 2px;
+}
+
+.campana-css::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  bottom: -6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}

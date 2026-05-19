@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -14,10 +14,10 @@ function InicioResponsable() {
     try {
       setCargando(true);
 
-      const resIncidencias = await axios.get("http://localhost:8080/incidencias");
-      const resReportes = await axios.get("http://localhost:8080/reportes");
-      const resRelaciones = await axios.get("http://localhost:8080/reporte-incidencia");
-      const resUbicaciones = await axios.get("http://localhost:8080/ubicaciones");
+      const resIncidencias = await api.get("http://localhost:8080/incidencias");
+      const resReportes = await api.get("http://localhost:8080/reportes");
+      const resRelaciones = await api.get("http://localhost:8080/reporte-incidencia");
+      const resUbicaciones = await api.get("http://localhost:8080/ubicaciones");
 
       const incidenciasArea = resIncidencias.data.filter(
         (i) => Number(i.departamentoId) === Number(departamentoId)

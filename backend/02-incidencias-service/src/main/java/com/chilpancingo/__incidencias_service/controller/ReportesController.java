@@ -52,6 +52,25 @@ public class ReportesController {
         return service.listar();
     }
 
+
+    @GetMapping("/usuario/{usuarioId}")
+    public List<ReporteResponse> listarPorUsuario(
+            @PathVariable Long usuarioId
+    ) {
+        return service.listar()
+                .stream()
+                .filter(r -> r.getUsuarioId().equals(usuarioId))
+                .toList();
+    }
+
+    @GetMapping("/verificador/{usuarioId}")
+    public List<ReporteResponse> listarPorVerificador(@PathVariable Long usuarioId) {
+        return service.listar()
+                .stream()
+                .filter(r -> "REVISANDO".equalsIgnoreCase(String.valueOf(r.getEstado())))
+                .toList();
+    }
+
     @GetMapping("/{id}")
     public ReporteResponse obtener(@PathVariable Long id) {
         return service.obtener(id);

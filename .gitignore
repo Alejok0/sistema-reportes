@@ -23,3 +23,8 @@ Thumbs.db
 
 # Env
 .env
+
+# uploads locales
+backend/ServicioDeComentariosYSeguimiento/imagenes_comentarios/
+backend/ServicioDeComentariosYSeguimiento/imagenes_reportes/
+backend/ServicioDeEvidencias/imagenes_reportes/

@@ -1,23 +1,34 @@
 package itch.solis.controller;
 
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import itch.solis.dto.ComentarioDto;
+import itch.solis.entity.ComentarioEvidencia;
+import itch.solis.repository.ComentarioEvidenciaRepository;
 import itch.solis.service.ComentarioService;
 
 @RestController
-@CrossOrigin(origins = {"http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174"})
 @RequestMapping("/api/comentarios")
 public class ComentarioController {
 
     private final ComentarioService service;
+    private final ComentarioEvidenciaRepository evidenciaRepository;
 
-    public ComentarioController(ComentarioService service) {
+    public ComentarioController(
+            ComentarioService service,
+            ComentarioEvidenciaRepository evidenciaRepository
+    ) {
         this.service = service;
+        this.evidenciaRepository = evidenciaRepository;
     }
 
     @GetMapping
@@ -38,6 +49,37 @@ public class ComentarioController {
     @PostMapping
     public ResponseEntity<ComentarioDto> guardar(@RequestBody ComentarioDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.guardar(dto));
+    }
+
+    @GetMapping("/{comentarioId}/evidencias")
+    public ResponseEntity<List<ComentarioEvidencia>> obtenerEvidenciasComentario(
+            @PathVariable Long comentarioId
+    ) {
+        return ResponseEntity.ok(
+                evidenciaRepository.findByComentarioIdOrderByFechaAsc(comentarioId)
+        );
+    }
+
+    @PostMapping("/{comentarioId}/evidencias/upload")
+    public ResponseEntity<ComentarioEvidencia> subirImagenComentario(
+            @PathVariable Long comentarioId,
+            @RequestParam("file") MultipartFile file
+    ) throws IOException {
+
+        String nombre = UUID.randomUUID() + "_" + file.getOriginalFilename();
+
+        File carpeta = new File("imagenes_comentarios").getAbsoluteFile();
+        carpeta.mkdirs();
+
+        File destino = new File(carpeta, nombre);
+        file.transferTo(destino);
+
+        ComentarioEvidencia evidencia = new ComentarioEvidencia();
+        evidencia.setComentarioId(comentarioId);
+        evidencia.setUrlImagen("/imagenes_comentarios/" + nombre);
+        evidencia.setFecha(LocalDateTime.now());
+
+        return ResponseEntity.ok(evidenciaRepository.save(evidencia));
     }
 
     @DeleteMapping("/{id}")

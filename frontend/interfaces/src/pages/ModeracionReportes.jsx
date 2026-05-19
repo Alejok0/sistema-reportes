@@ -1,9 +1,25 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
+import Swal from "sweetalert2";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
 function ModeracionReportes() {
+  const confirmar = async (titulo, texto, boton) => {
+    const res = await Swal.fire({
+      title: titulo,
+      text: texto,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: boton,
+      cancelButtonText: "Cancelar",
+      confirmButtonColor: "#198754",
+      cancelButtonColor: "#6c757d"
+    });
+
+    return res.isConfirmed;
+  };
+
   const [reportes, setReportes] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [ubicaciones, setUbicaciones] = useState([]);
@@ -36,34 +52,57 @@ function ModeracionReportes() {
 
   const porPagina = 15;
 
-  const cargar = async () => {
-    try {
-      setCargando(true);
+const cargar = async () => {
+  try {
+    setCargando(true);
 
-      const resReportes = await axios.get("http://localhost:8080/reportes");
-      const resMotivos = await axios.get("http://localhost:8080/reportes/motivos-cierre");
-      const resDepartamentos = await axios.get("http://localhost:8080/gestion/departamentos");
-      const resUsuarios = await axios.get("http://localhost:8080/usuarios");
-      const resUbicaciones = await axios.get("http://localhost:8080/ubicaciones");
+    const usuario = JSON.parse(localStorage.getItem("usuario"));
+    const rol = usuario?.rol;
+    const usuarioId = usuario?.usuarioId;
 
-      const reportesPendientes = resReportes.data.filter((r) => {
-        const estado = String(r.estado || "").toUpperCase();
-        return estado !== "EN_PROCESO" && estado !== "CERRADO";
-      });
+    let endpointReportes = "http://localhost:8080/reportes";
 
-      const ordenados = [...reportesPendientes].sort((a, b) => {
-        return new Date(b.fecha) - new Date(a.fecha);
-      });
-
-      setReportes(ordenados);
-      setMotivosCierre(resMotivos.data);
-      setDepartamentos(resDepartamentos.data);
-      setUsuarios(resUsuarios.data);
-      setUbicaciones(resUbicaciones.data);
-    } finally {
-      setCargando(false);
+    if (rol === "ROLE_VERIFICADOR") {
+      endpointReportes = "http://localhost:8080/reportes";
     }
-  };
+
+    const [
+      resReportes,
+      resMotivos,
+      resDepartamentos,
+      resUbicaciones
+    ] = await Promise.all([
+      api.get(endpointReportes),
+      api.get("http://localhost:8080/reportes/motivos-cierre"),
+      api.get("http://localhost:8080/gestion/departamentos"),
+      api.get("http://localhost:8080/ubicaciones")
+    ]);
+
+    let resUsuarios = { data: [] };
+
+    if (rol === "ROLE_ADMINISTRADOR") {
+      resUsuarios = await api.get("http://localhost:8080/usuarios");
+    }
+
+    const reportesPendientes = resReportes.data.filter((r) => {
+      const estado = String(r.estado || "").toUpperCase();
+      return estado !== "VALIDADO" && estado !== "CERRADO" && estado !== "FINALIZADO";
+    });
+
+    const ordenados = [...reportesPendientes].sort((a, b) => {
+      return new Date(b.fecha) - new Date(a.fecha);
+    });
+
+    setReportes(ordenados);
+    setMotivosCierre(resMotivos.data);
+    setDepartamentos(resDepartamentos.data);
+    setUsuarios(resUsuarios.data);
+    setUbicaciones(resUbicaciones.data);
+
+  } finally {
+    setCargando(false);
+  }
+};
 
   useEffect(() => {
     cargar();
@@ -74,11 +113,10 @@ function ModeracionReportes() {
     setTimeout(() => setMensaje(null), 3000);
   };
 
-  const nombreUsuario = (usuarioId) => {
-    const usuario = usuarios.find((u) => Number(u.id) === Number(usuarioId));
-    if (!usuario?.nombre) return "Usuario no disponible";
-    return usuario.nombre;
-  };
+const nombreUsuario = (usuarioId) => {
+  const usuario = usuarios.find((u) => Number(u.id) === Number(usuarioId));
+  return usuario?.nombre || `Usuario #${usuarioId}`;
+};
 
   const nombreDepartamento = (departamentoId) => {
     const dep = departamentos.find((d) => Number(d.id) === Number(departamentoId));
@@ -110,7 +148,7 @@ function ModeracionReportes() {
     const e = String(estado || "").toUpperCase();
 
     if (e === "REPORTADO") return "badge bg-secondary";
-    if (e === "EN_REVISION") return "badge bg-warning text-dark";
+    if (e === "REVISANDO") return "badge bg-warning text-dark";
     if (e === "EN_PROCESO") return "badge bg-primary";
     if (e === "CERRADO") return "badge bg-dark";
     if (e === "RECHAZADO") return "badge bg-danger";
@@ -144,7 +182,7 @@ function ModeracionReportes() {
     try {
       setCargandoIncidencias(true);
 
-      const res = await axios.get(
+      const res = await api.get(
         `http://localhost:8080/reportes/${reporteId}/incidencias-cercanas?radioMetros=${radio}`
       );
 
@@ -159,7 +197,7 @@ function ModeracionReportes() {
   };
 
   const cambiarEstado = async (reporteId, estado) => {
-    await axios.put(`http://localhost:8080/reportes/${reporteId}/estado`, {
+    await api.put(`http://localhost:8080/reportes/${reporteId}/estado`, {
       nuevoEstado: estado,
       usuarioId: 1
     });
@@ -167,13 +205,13 @@ function ModeracionReportes() {
 
   const revisar = async (reporte) => {
     try {
-      await cambiarEstado(reporte.id, "EN_REVISION");
+      await cambiarEstado(reporte.id, "REVISANDO");
 
-      const resDetalle = await axios.get(`http://localhost:8080/reportes/${reporte.id}`);
+      const resDetalle = await api.get(`http://localhost:8080/reportes/${reporte.id}`);
 
       const detalle = {
         ...resDetalle.data,
-        estado: "EN_REVISION",
+        estado: "REVISANDO",
         evidenciaRutas: resDetalle.data.evidenciaRutas || []
       };
 
@@ -192,7 +230,7 @@ function ModeracionReportes() {
       return;
     }
 
-    await axios.put(`http://localhost:8080/reportes/${reporteSeleccionado.id}/cerrar`, {
+    await api.put(`http://localhost:8080/reportes/${reporteSeleccionado.id}/cerrar`, {
       motivoId: Number(cierre.motivoId),
       usuarioId: 1
     });
@@ -222,7 +260,7 @@ const validarComoIncidencia = async () => {
     return;
   }
 
-  await axios.put(`http://localhost:8080/reportes/${reporteSeleccionado.id}/validar`, {
+  await api.put(`http://localhost:8080/reportes/${reporteSeleccionado.id}/validar`, {
     tipoIncidenciaId: Number(validacion.tipoIncidenciaId),
     departamentoId: Number(validacion.departamentoId),
     usuarioId: 1,
@@ -245,7 +283,7 @@ const anexarAIncidencia = async (incidenciaId) => {
     return;
   }
 
-  await axios.put(
+  await api.put(
     `http://localhost:8080/reportes/${reporteSeleccionado.id}/anexar-incidencia/${incidenciaId}`
   );
 

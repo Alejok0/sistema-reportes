@@ -33,6 +33,7 @@ public class SecurityConfig {
             .httpBasic(basic -> basic.disable())
 
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/reportes/usuario/**").hasAnyAuthority("ROLE_CIUDADANO", "ROLE_ADMINISTRADOR", "CIUDADANO", "ADMINISTRADOR")
 
             	    .requestMatchers(HttpMethod.GET, "/reportes/**")
             	        .authenticated()

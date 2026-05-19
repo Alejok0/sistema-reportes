@@ -4,6 +4,7 @@ import { crearUbicacion } from "../api/ubicacionesApi";
 
 const MapaReporte = lazy(() => import("../components/MapaReporte"));
 
+
 async function obtenerDireccion(latitud, longitud, setForm) {
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${latitud}&lon=${longitud}`;
@@ -12,29 +13,29 @@ async function obtenerDireccion(latitud, longitud, setForm) {
     const address = data.address || {};
 
     const calleBase =
-      address.road ||
-      address.pedestrian ||
-      address.footway ||
-      address.path ||
-      address.residential ||
-      "";
+    address.road ||
+    address.pedestrian ||
+    address.footway ||
+    address.path ||
+    address.residential ||
+    "";
 
     const numero = address.house_number || "";
 
     const direccion =
-      calleBase && numero
-        ? `${calleBase} #${numero}`
-        : calleBase || data.display_name || "Dirección no encontrada";
+    calleBase && numero
+    ? `${calleBase} #${numero}`
+    : calleBase || data.display_name || "Dirección no encontrada";
 
     const colonia =
-      address.neighbourhood ||
-      address.suburb ||
-      address.quarter ||
-      address.hamlet ||
-      address.residential ||
-      address.city_district ||
-      address.locality ||
-      "Colonia no encontrada";
+    address.neighbourhood ||
+    address.suburb ||
+    address.quarter ||
+    address.hamlet ||
+    address.residential ||
+    address.city_district ||
+    address.locality ||
+    "Colonia no encontrada";
 
     setForm((prev) => ({
       ...prev,
@@ -57,6 +58,15 @@ async function obtenerDireccion(latitud, longitud, setForm) {
 function CrearReporteUsuario() {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+
+  const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
+
+  const [toast, setToast] = useState({
+    visible: false,
+    mensaje: "",
+    tipo: "success"
+  });
+
 
   const [mostrarMapa, setMostrarMapa] = useState(false);
   const [preview, setPreview] = useState([]);
@@ -176,7 +186,7 @@ function CrearReporteUsuario() {
       },
       "image/jpeg",
       0.8
-    );
+      );
   };
 
   const eliminarImagen = (index) => {
@@ -204,7 +214,7 @@ function CrearReporteUsuario() {
           position.coords.latitude,
           position.coords.longitude,
           setForm
-        );
+          );
       },
       () => {
         alert("No se pudo obtener la ubicación");
@@ -214,7 +224,7 @@ function CrearReporteUsuario() {
         timeout: 10000,
         maximumAge: 60000
       }
-    );
+      );
   };
 
   const guardar = async (e) => {
@@ -235,16 +245,26 @@ function CrearReporteUsuario() {
       const ubicacionId = ubicacionRes.data.id;
 
       await crearReporte({
-        usuarioId: 1,
+        usuarioId: usuario.usuarioId || usuario.id,
         ubicacionId,
-        descripcion: form.descripcion,
-        evidenciaRutas: form.evidenciaRutas
+        descripcion: form.descripcion
       });
 
       cerrarCamara();
       limpiarEvidencias();
 
-      alert("Reporte enviado correctamente");
+      setToast({
+  visible: true,
+  mensaje: "Reporte enviado correctamente",
+  tipo: "success"
+});
+
+setTimeout(() => {
+  setToast((prev) => ({
+    ...prev,
+    visible: false
+  }));
+}, 3000);
 
       setForm({
         descripcion: "",
@@ -259,7 +279,18 @@ function CrearReporteUsuario() {
       setModoEvidencia("");
       setMostrarMapa(false);
     } catch {
-      alert("No se pudo enviar el reporte. Intenta de nuevo.");
+      setToast({
+  visible: true,
+  mensaje: "No se pudo enviar el reporte",
+  tipo: "danger"
+});
+
+setTimeout(() => {
+  setToast((prev) => ({
+    ...prev,
+    visible: false
+  }));
+}, 3000);
     } finally {
       setEnviando(false);
     }
@@ -271,6 +302,34 @@ function CrearReporteUsuario() {
   return (
     <div>
       <h2>Crear reporte ciudadano</h2>
+
+      {toast.visible && (
+        <div
+          className="position-fixed top-0 end-0 p-3"
+          style={{ zIndex: 9999 }}
+        >
+          <div className={`toast show text-white bg-${toast.tipo}`}>
+            <div className="d-flex align-items-center">
+              <div className="toast-body">
+                {toast.mensaje}
+              </div>
+
+              <button
+                type="button"
+                className="btn-close btn-close-white me-2 m-auto"
+                onClick={() =>
+                  setToast((prev) => ({
+                    ...prev,
+                    visible: false
+                  }))
+                }
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      
 
       <form onSubmit={guardar} className="card card-body mb-4">
         <label className="form-label">Descripción del problema</label>
@@ -317,7 +376,7 @@ function CrearReporteUsuario() {
               obtenerDireccion={obtenerDireccion}
             />
           </Suspense>
-        )}
+          )}
 
         <div className="row">
           <div className="col-md-6 mb-2">
@@ -402,8 +461,8 @@ function CrearReporteUsuario() {
             accept="image/*"
             multiple
             onChange={seleccionarImagenes}
-          />
-        )}
+            />
+            )}
 
         {modoEvidencia === "telefono" && (
           <input
@@ -412,8 +471,8 @@ function CrearReporteUsuario() {
             accept="image/*"
             capture="environment"
             onChange={seleccionarImagenes}
-          />
-        )}
+            />
+            )}
 
         {modoEvidencia === "camara-pc" && (
           <div className="border rounded p-3 mb-3">
@@ -430,30 +489,30 @@ function CrearReporteUsuario() {
                 <button type="button" className="btn btn-success" onClick={abrirCamaraPC}>
                   Iniciar cámara web
                 </button>
-              )}
+                )}
 
               {camaraActiva && (
                 <>
-                  <button type="button" className="btn btn-primary" onClick={tomarFotoPC}>
-                    Tomar foto
-                  </button>
+                <button type="button" className="btn btn-primary" onClick={tomarFotoPC}>
+                  Tomar foto
+                </button>
 
-                  <button type="button" className="btn btn-secondary" onClick={cerrarCamara}>
-                    Cerrar cámara
-                  </button>
+                <button type="button" className="btn btn-secondary" onClick={cerrarCamara}>
+                  Cerrar cámara
+                </button>
                 </>
-              )}
+                )}
             </div>
           </div>
-        )}
+          )}
 
         {form.evidenciaRutas.length > 0 && (
           <div className="mb-2">
             {form.evidenciaRutas.map((ruta, index) => (
               <input key={index} className="form-control mb-2" value={ruta} readOnly />
-            ))}
+              ))}
           </div>
-        )}
+          )}
 
         {preview.length > 0 && (
           <div className="d-flex flex-wrap gap-3 mb-3">
@@ -475,16 +534,16 @@ function CrearReporteUsuario() {
                   Quitar imagen
                 </button>
               </div>
-            ))}
+              ))}
           </div>
-        )}
+          )}
 
         <button className="btn btn-primary" disabled={enviando}>
           {enviando ? "Enviando..." : "Enviar reporte"}
         </button>
       </form>
     </div>
-  );
+    );
 }
 
 export default CrearReporteUsuario;

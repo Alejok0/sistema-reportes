@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import Swal from "sweetalert2";
 
 function Departamentos() {
@@ -31,7 +31,7 @@ function Departamentos() {
     try {
       setCargando(true);
 
-      const res = await axios.get("http://localhost:8080/gestion/departamentos");
+      const res = await api.get("http://localhost:8080/gestion/departamentos");
 
       const ordenados = [...res.data].sort((a, b) => {
         const activoA = activo(a);
@@ -97,7 +97,7 @@ function Departamentos() {
     };
 
     if (editandoId) {
-      await axios.put(`http://localhost:8080/gestion/departamentos/${editandoId}`, data);
+      await api.put(`http://localhost:8080/gestion/departamentos/${editandoId}`, data);
 
       Swal.fire({
         icon: "success",
@@ -106,7 +106,7 @@ function Departamentos() {
         showConfirmButton: false
       });
     } else {
-      await axios.post("http://localhost:8080/gestion/departamentos", data);
+      await api.post("http://localhost:8080/gestion/departamentos", data);
 
       Swal.fire({
         icon: "success",
@@ -142,7 +142,7 @@ function Departamentos() {
 
     if (!confirmar.isConfirmed) return;
 
-    await axios.put(`http://localhost:8080/gestion/departamentos/${d.id}`, {
+    await api.put(`http://localhost:8080/gestion/departamentos/${d.id}`, {
       ...d,
       estado: false
     });

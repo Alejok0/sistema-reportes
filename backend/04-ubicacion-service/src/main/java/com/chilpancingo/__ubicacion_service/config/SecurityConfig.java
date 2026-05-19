@@ -29,9 +29,13 @@ public class SecurityConfig {
             .formLogin(form -> form.disable())
             .httpBasic(basic -> basic.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/ubicaciones/**").authenticated()
-                .anyRequest().authenticated()
+                .requestMatchers("/ubicaciones/**")
+                    .authenticated()
+
+                .anyRequest()
+                    .authenticated()
             )
+
             .addFilterBefore(
                 jwtAuthFilter,
                 UsernamePasswordAuthenticationFilter.class

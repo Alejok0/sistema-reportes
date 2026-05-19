@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 function Reportes() {
   const [reportes, setReportes] = useState([]);
@@ -18,15 +18,53 @@ function Reportes() {
     estado: ""
   });
 
-  const cargar = async () => {
-    try {
-      setCargando(true);
-      const res = await axios.get("http://localhost:8080/reportes");
-      setReportes(res.data);
-    } finally {
-      setCargando(false);
+const cargar = async () => {
+  try {
+
+    setCargando(true);
+
+    const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+    const rol = usuario?.rol;
+    const usuarioId = usuario?.usuarioId;
+
+    let endpoint = "http://localhost:8080/reportes";
+
+    // CIUDADANO
+    if (rol === "ROLE_CIUDADANO") {
+      endpoint = `http://localhost:8080/reportes/usuario/${usuarioId}`;
     }
-  };
+
+    // VERIFICADOR
+    else if (rol === "ROLE_VERIFICADOR") {
+      endpoint = `http://localhost:8080/reportes/verificador/${usuarioId}`;
+    }
+
+    // RESPONSABLE
+    else if (rol === "ROLE_RESPONSABLE") {
+      endpoint = "http://localhost:8080/incidencias";
+    }
+
+    // ADMINISTRADOR
+    else if (rol === "ROLE_ADMINISTRADOR") {
+      endpoint = "http://localhost:8080/reportes";
+    }
+
+    const res = await api.get(endpoint);
+
+    setReportes(res.data);
+
+  } catch (error) {
+
+    console.error(error);
+
+    setReportes([]);
+
+  } finally {
+
+    setCargando(false);
+  }
+};
 
   useEffect(() => {
     cargar();
@@ -62,7 +100,7 @@ function Reportes() {
   const guardarCambios = async (e) => {
     e.preventDefault();
 
-    await axios.put(`http://localhost:8080/reportes/${editando.id}`, {
+    await api.put(`http://localhost:8080/reportes/${editando.id}`, {
       ...editando,
       descripcion: form.descripcion,
       estado: form.estado

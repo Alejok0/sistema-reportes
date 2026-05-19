@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 function Registro() {
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ function Registro() {
     e.preventDefault();
 
     try {
-      await axios.post("http://192.168.1.124:8081/usuarios", {
+      await api.post("/usuarios", {
         nombre: form.nombre,
         email: form.email,
         contrasena: form.contrasena,

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 function Login() {
   const navigate = useNavigate();
@@ -31,6 +31,15 @@ function Login() {
     return "/";
   };
 
+
+  useEffect(() => {
+    const usuarioGuardado = JSON.parse(localStorage.getItem("usuario") || "null");
+
+    if (usuarioGuardado?.rol) {
+      navigate(rutaPorRol(usuarioGuardado.rol));
+    }
+  }, []);
+
   const ingresar = async (e) => {
     e.preventDefault();
     setError("");
@@ -38,7 +47,7 @@ function Login() {
     try {
       setCargando(true);
 
-      const res = await axios.post("http://localhost:8080/auth/login", {
+      const res = await api.post("http://localhost:8080/auth/login", {
         email: form.email,
         password: form.password
       });

@@ -1,15 +1,21 @@
-import { incidenciasApiBase } from "./axiosConfig";
+import api from "../services/api";
 
-export const listarIncidencias = () => incidenciasApiBase.get("/incidencias");
-export const crearIncidencia = (data) => incidenciasApiBase.post("/incidencias", data);
-export const obtenerIncidencia = (id) => incidenciasApiBase.get(`/incidencias/${id}`);
-export const actualizarIncidencia = (id, data) => incidenciasApiBase.put(`/incidencias/${id}`, data);
-export const eliminarIncidencia = (id) => incidenciasApiBase.delete(`/incidencias/${id}`);
+export const listarIncidencias = () => api.get("/incidencias");
+export const crearIncidencia = (data) => api.post("/incidencias", data);
+export const obtenerIncidencia = (id) => api.get(`/incidencias/${id}`);
+export const actualizarIncidencia = (id, data) => api.put(`/incidencias/${id}`, data);
+export const eliminarIncidencia = (id) => api.delete(`/incidencias/${id}`);
 
-export const obtenerClima = () => incidenciasApiBase.get("/clima");
+export const obtenerClima = () => api.get("/clima");
 
-export const listarReportes = () => incidenciasApiBase.get("/reportes");
-export const crearReporte = (data) => incidenciasApiBase.post("/reportes", data);
-export const obtenerReporte = (id) => incidenciasApiBase.get(`/reportes/${id}`);
-export const cambiarEstadoReporte = (id, data) => incidenciasApiBase.put(`/reportes/${id}/estado`, data);
-export const cerrarReporte = (id, data) => incidenciasApiBase.put(`/reportes/${id}/cerrar`, data);
+export const listarReportes = () => api.get("/reportes");
+export const crearReporte = (data) => api.post("/reportes", data);
+export const obtenerReporte = (id) => api.get(`/reportes/${id}`);
+export const cambiarEstadoReporte = (id, data) => api.put(`/reportes/${id}/estado`, data);
+export const cerrarReporte = (id, data) => api.put(`/reportes/${id}/cerrar`, data);
+export const validarReporte = (id, data) => api.put(`/reportes/${id}/validar`, data);
+export const motivosCierre = () => api.get("/reportes/motivos-cierre");
+export const incidenciasCercanas = (id, radioMetros = 150) =>
+  api.get(`/reportes/${id}/incidencias-cercanas?radioMetros=${radioMetros}`);
+export const anexarIncidencia = (reporteId, incidenciaId) =>
+  api.put(`/reportes/${reporteId}/anexar-incidencia/${incidenciaId}`);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import Swal from "sweetalert2";
 
 function Personal() {
@@ -35,8 +35,8 @@ function Personal() {
     try {
       setCargando(true);
 
-      const resPersonal = await axios.get("http://localhost:8080/gestion/personal");
-      const resDepartamentos = await axios.get("http://localhost:8080/gestion/departamentos");
+      const resPersonal = await api.get("http://localhost:8080/gestion/personal");
+      const resDepartamentos = await api.get("http://localhost:8080/gestion/departamentos");
 
       const ordenados = [...resPersonal.data].sort((a, b) => {
         const activoA = activo(a);
@@ -115,7 +115,7 @@ function Personal() {
     };
 
     if (editandoId) {
-      await axios.put(`http://localhost:8080/gestion/personal/${editandoId}`, data);
+      await api.put(`http://localhost:8080/gestion/personal/${editandoId}`, data);
 
       Swal.fire({
         icon: "success",
@@ -124,7 +124,7 @@ function Personal() {
         showConfirmButton: false
       });
     } else {
-      await axios.post("http://localhost:8080/gestion/personal", data);
+      await api.post("http://localhost:8080/gestion/personal", data);
 
       Swal.fire({
         icon: "success",
@@ -160,7 +160,7 @@ function Personal() {
 
     if (!confirmar.isConfirmed) return;
 
-    await axios.put(`http://localhost:8080/gestion/personal/${p.id}`, {
+    await api.put(`http://localhost:8080/gestion/personal/${p.id}`, {
       nombre: p.nombre,
       puesto: p.puesto,
       departamentoId: p.departamentoId,

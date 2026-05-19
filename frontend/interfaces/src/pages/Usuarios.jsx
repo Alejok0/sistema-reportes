@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import Swal from "sweetalert2";
 
 function Usuarios() {
@@ -26,8 +26,8 @@ function Usuarios() {
     try {
       setCargando(true);
 
-      const resUsuarios = await axios.get("http://localhost:8080/usuarios");
-      const resDepartamentos = await axios.get("http://localhost:8080/gestion/departamentos");
+      const resUsuarios = await api.get("http://localhost:8080/usuarios");
+      const resDepartamentos = await api.get("http://localhost:8080/gestion/departamentos");
 
       const ordenados = [...resUsuarios.data].sort((a, b) => {
         const activoA = usuarioActivo(a);
@@ -183,7 +183,7 @@ function Usuarios() {
     };
 
     if (editandoId) {
-      await axios.put(`http://localhost:8080/usuarios/${editandoId}`, data);
+      await api.put(`http://localhost:8080/usuarios/${editandoId}`, data);
 
       Swal.fire({
         icon: "success",
@@ -192,7 +192,7 @@ function Usuarios() {
         showConfirmButton: false
       });
     } else {
-      await axios.post("http://localhost:8080/usuarios", data);
+      await api.post("http://localhost:8080/usuarios", data);
 
       Swal.fire({
         icon: "success",
@@ -228,7 +228,7 @@ function Usuarios() {
 
     if (!confirmar.isConfirmed) return;
 
-    await axios.put(`http://localhost:8080/usuarios/${usuario.id}`, {
+    await api.put(`http://localhost:8080/usuarios/${usuario.id}`, {
       ...usuario,
       rolId: obtenerRolId(usuario),
       estado: false

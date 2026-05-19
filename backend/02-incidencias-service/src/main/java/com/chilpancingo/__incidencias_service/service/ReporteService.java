@@ -9,6 +9,8 @@ public interface ReporteService {
     ReporteResponse crearReporte(ReporteRequest request);
     List<ReporteResponse> listar();
     ReporteResponse obtener(Long id);
+
+    List<ReporteResponse> listarPorVerificador(Long usuarioId);
     void eliminar(Long id);
     ReporteResponse cambiarEstado(Long id, CambioEstadoRequest request);
     ReporteResponse cerrar(Long id, CerrarReporteRequest request);

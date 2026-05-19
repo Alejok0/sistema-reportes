@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 function Configuracion() {
   const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
@@ -35,7 +35,7 @@ function Configuracion() {
     }
 
     try {
-      const res = await axios.get("http://localhost:8080/usuarios");
+      const res = await api.get("http://localhost:8080/usuarios");
       const usuarioActual = res.data.find((u) => Number(u.id) === Number(usuario.id));
 
       if (!usuarioActual) {
@@ -48,7 +48,7 @@ function Configuracion() {
         return;
       }
 
-      await axios.put(`http://localhost:8080/usuarios/${usuario.id}`, {
+      await api.put(`http://localhost:8080/usuarios/${usuario.id}`, {
         nombre: usuarioActual.nombre,
         email: usuarioActual.email,
         telefono: usuarioActual.telefono,

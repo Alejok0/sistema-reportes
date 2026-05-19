@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 function Clima() {
   const [clima, setClima] = useState([]);
@@ -8,7 +8,7 @@ function Clima() {
   const cargar = async () => {
     try {
       setCargando(true);
-      const res = await axios.get("http://localhost:8080/clima");
+      const res = await api.get("http://localhost:8080/clima");
       setClima(res.data);
     } finally {
       setCargando(false);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 import Swal from "sweetalert2";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -37,7 +37,7 @@ function Ubicaciones() {
     try {
       setCargando(true);
 
-      const res = await axios.get("http://localhost:8080/ubicaciones");
+      const res = await api.get("http://localhost:8080/ubicaciones");
 
       const ordenadas = [...res.data].sort((a, b) => {
         const activoA = activo(a);
@@ -112,7 +112,7 @@ function Ubicaciones() {
     };
 
     if (editandoId) {
-      await axios.put(`http://localhost:8080/ubicaciones/${editandoId}`, data);
+      await api.put(`http://localhost:8080/ubicaciones/${editandoId}`, data);
 
       Swal.fire({
         icon: "success",
@@ -121,7 +121,7 @@ function Ubicaciones() {
         showConfirmButton: false
       });
     } else {
-      await axios.post("http://localhost:8080/ubicaciones", data);
+      await api.post("http://localhost:8080/ubicaciones", data);
 
       Swal.fire({
         icon: "success",
@@ -157,7 +157,7 @@ function Ubicaciones() {
 
     if (!confirmar.isConfirmed) return;
 
-    await axios.put(`http://localhost:8080/ubicaciones/${u.id}`, {
+    await api.put(`http://localhost:8080/ubicaciones/${u.id}`, {
       ...u,
       estado: false
     });

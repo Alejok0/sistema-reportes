@@ -1,8 +1,7 @@
-import { ubicacionesApiBase } from "./axiosConfig";
+import api from "../services/api";
 
-export const listarUbicaciones = () => ubicacionesApiBase.get("/ubicaciones");
-export const crearUbicacion = (data) => ubicacionesApiBase.post("/ubicaciones", data);
-export const obtenerUbicacion = (id) => ubicacionesApiBase.get(`/ubicaciones/${id}`);
-export const buscarUbicacionPorColonia = (colonia) => ubicacionesApiBase.get(`/ubicaciones/colonia/${colonia}`);
-export const actualizarUbicacion = (id, data) => ubicacionesApiBase.put(`/ubicaciones/${id}`, data);
-export const eliminarUbicacion = (id) => ubicacionesApiBase.delete(`/ubicaciones/${id}`);
+export const listarUbicaciones = () => api.get("/ubicaciones");
+export const obtenerUbicacion = (id) => api.get(`/ubicaciones/${id}`);
+export const crearUbicacion = (data) => api.post("/ubicaciones", data);
+export const actualizarUbicacion = (id, data) => api.put(`/ubicaciones/${id}`, data);
+export const eliminarUbicacion = (id) => api.delete(`/ubicaciones/${id}`);

@@ -193,7 +193,25 @@ public class ReporteServiceImpl implements ReporteService {
                 .toList();
     }
 
+    
     @Override
+    public List<ReporteResponse> listarPorVerificador(Long usuarioId) {
+
+        List<Long> ids =
+                bitacoraRepository.findIdsReportesAtendidosPorUsuario(usuarioId);
+
+        return reporteRepository.findAll()
+                .stream()
+                .filter(r -> ids.contains(r.getId()))
+                .map(r -> ReporteMapper.toResponse(
+                        r,
+                        evidenciaReporteRepository.findByReporteId(r.getId())
+                ))
+                .toList();
+    }
+
+
+@Override
     public ReporteResponse obtener(Long id) {
 
         Reporte reporte = reporteRepository.findById(id)

@@ -7,6 +7,7 @@ import Footer from "./components/Footer";
 
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
+const SinPermisos = lazy(() => import("./pages/SinPermisos"));
 const Registro = lazy(() => import("./pages/Registro"));
 const Usuarios = lazy(() => import("./pages/Usuarios"));
 const Incidencias = lazy(() => import("./pages/Incidencias"));
@@ -26,9 +27,44 @@ const ReportesPdf = lazy(() => import("./pages/ReportesPdf"));
 const Bitacora = lazy(() => import("./pages/Bitacora"));
 const ModeracionReportes = lazy(() => import("./pages/ModeracionReportes"));
 
+function obtenerUsuario() {
+  return JSON.parse(localStorage.getItem("usuario") || "null");
+}
+
+function obtenerRol() {
+  const usuario = obtenerUsuario();
+  return String(usuario?.rol || "").toUpperCase();
+}
+
+function InicioPorRol() {
+  const rol = obtenerRol();
+
+  if (rol === "ROLE_CIUDADANO") return <Navigate to="/crear-reporte" replace />;
+  if (rol === "ROLE_VERIFICADOR") return <Navigate to="/moderacion-reportes" replace />;
+  if (rol === "ROLE_RESPONSABLE") return <Navigate to="/inicio-responsable" replace />;
+  if (rol === "ROLE_ADMINISTRADOR") return <Home />;
+
+  return <Navigate to="/login" replace />;
+}
+
 function RutaPrivada({ children }) {
-  const usuario = localStorage.getItem("usuario");
+  const usuario = obtenerUsuario();
   return usuario ? children : <Navigate to="/login" replace />;
+}
+
+function RutaPorRol({ roles, children }) {
+  const usuario = obtenerUsuario();
+  const rol = obtenerRol();
+
+  if (!usuario) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!roles.includes(rol)) {
+    return <Navigate to="/sin-permisos" replace />;
+  }
+
+  return children;
 }
 
 function rutaPrivada(Component) {
@@ -36,6 +72,14 @@ function rutaPrivada(Component) {
     <RutaPrivada>
       <Component />
     </RutaPrivada>
+  );
+}
+
+function rutaPorRol(Component, roles) {
+  return (
+    <RutaPorRol roles={roles}>
+      <Component />
+    </RutaPorRol>
   );
 }
 
@@ -59,26 +103,133 @@ function App() {
             <Suspense fallback={<Cargando />}>
               <Routes>
                 <Route path="/login" element={<Login />} />
+                <Route path="/sin-permisos" element={<SinPermisos />} />
                 <Route path="/registro" element={<Registro />} />
 
-                <Route path="/" element={rutaPrivada(Home)} />
-                <Route path="/crear-reporte" element={rutaPrivada(CrearReporteUsuario)} />
-                <Route path="/mis-reportes" element={rutaPrivada(MisReportes)} />
-                <Route path="/configuracion" element={rutaPrivada(Configuracion)} />
-                <Route path="/notificaciones" element={rutaPrivada(Notificaciones)} />
-                <Route path="/inicio-responsable" element={rutaPrivada(InicioResponsable)} />
-                <Route path="/mis-incidencias" element={rutaPrivada(MisIncidencias)} />
-                <Route path="/gestion-empleados-area" element={rutaPrivada(GestionEmpleadosArea)} />
-                <Route path="/reportes-pdf" element={rutaPrivada(ReportesPdf)} />
-                <Route path="/bitacora" element={rutaPrivada(Bitacora)} />
-                <Route path="/moderacion-reportes" element={rutaPrivada(ModeracionReportes)} />
-                <Route path="/usuarios" element={rutaPrivada(Usuarios)} />
-                <Route path="/incidencias" element={rutaPrivada(Incidencias)} />
-                <Route path="/reportes" element={rutaPrivada(Reportes)} />
-                <Route path="/clima" element={rutaPrivada(Clima)} />
-                <Route path="/departamentos" element={rutaPrivada(Departamentos)} />
-                <Route path="/personal" element={rutaPrivada(Personal)} />
-                <Route path="/ubicaciones" element={rutaPrivada(Ubicaciones)} />
+                <Route path="/" element={rutaPrivada(InicioPorRol)} />
+
+                <Route
+                  path="/crear-reporte"
+                  element={rutaPorRol(CrearReporteUsuario, ["ROLE_CIUDADANO"])}
+                />
+
+                <Route
+                  path="/mis-reportes"
+                  element={rutaPorRol(MisReportes, [
+                    "ROLE_CIUDADANO",
+                    "ROLE_VERIFICADOR",
+                    "ROLE_RESPONSABLE",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/configuracion"
+                  element={rutaPrivada(Configuracion)}
+                />
+
+                <Route
+                  path="/notificaciones"
+                  element={rutaPorRol(Notificaciones, [
+                    "ROLE_CIUDADANO",
+                    "ROLE_VERIFICADOR",
+                    "ROLE_RESPONSABLE",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/inicio-responsable"
+                  element={rutaPorRol(InicioResponsable, [
+                    "ROLE_RESPONSABLE",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/mis-incidencias"
+                  element={rutaPorRol(MisIncidencias, [
+                    "ROLE_RESPONSABLE",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/gestion-empleados-area"
+                  element={rutaPorRol(GestionEmpleadosArea, [
+                    "ROLE_RESPONSABLE",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/reportes-pdf"
+                  element={rutaPorRol(ReportesPdf, [
+                    "ROLE_VERIFICADOR",
+                    "ROLE_RESPONSABLE",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/bitacora"
+                  element={rutaPorRol(Bitacora, ["ROLE_ADMINISTRADOR"])}
+                />
+
+                <Route
+                  path="/moderacion-reportes"
+                  element={rutaPorRol(ModeracionReportes, [
+                    "ROLE_VERIFICADOR",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/usuarios"
+                  element={rutaPorRol(Usuarios, ["ROLE_ADMINISTRADOR"])}
+                />
+
+                <Route
+                  path="/incidencias"
+                  element={rutaPorRol(Incidencias, [
+                    "ROLE_RESPONSABLE",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/reportes"
+                  element={rutaPorRol(Reportes, [
+                    "ROLE_VERIFICADOR",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/clima"
+                  element={rutaPorRol(Clima, [
+                    "ROLE_RESPONSABLE",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/departamentos"
+                  element={rutaPorRol(Departamentos, ["ROLE_ADMINISTRADOR"])}
+                />
+
+                <Route
+                  path="/personal"
+                  element={rutaPorRol(Personal, [
+                    "ROLE_RESPONSABLE",
+                    "ROLE_ADMINISTRADOR"
+                  ])}
+                />
+
+                <Route
+                  path="/ubicaciones"
+                  element={rutaPorRol(Ubicaciones, ["ROLE_ADMINISTRADOR"])}
+                />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
